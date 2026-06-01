@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nginx Practice Server</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Syne', sans-serif; }
+    .mono { font-family: 'Space Mono', monospace; }
+    .hero-bg {
+      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 50%, #16213e 100%);
+    }
+    .glow {
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+    }
+    .glow-text {
+      text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+    }
+    .card-hover {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .terminal-line::before {
+      content: '$ ';
+      color: #00ff88;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.1em;
+      background: #00ff88;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.7s ease forwards; }
+    .fade-up-2 { animation: fadeUp 0.7s 0.2s ease both; }
+    .fade-up-3 { animation: fadeUp 0.7s 0.4s ease both; }
+    .fade-up-4 { animation: fadeUp 0.7s 0.6s ease both; }
+  </style>
+</head>
+<body class="hero-bg min-h-screen text-white">
+
+  <!-- ──────────── NAVBAR ──────────── -->
+  <nav class="border-b border-white/10 px-6 py-4 flex items-center justify-between sticky top-0 backdrop-blur-md bg-black/30 z-50">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-green-400 flex items-center justify-center text-black font-bold text-sm">N</div>
+      <span class="text-lg font-extrabold tracking-tight">nginx<span class="text-green-400">·dev</span></span>
+    </div>
+    <div class="hidden md:flex gap-6 text-sm text-white/60 mono">
+      <a href="#about"   class="hover:text-green-400 transition">about</a>
+      <a href="#config"  class="hover:text-green-400 transition">config</a>
+      <a href="#routes"  class="hover:text-green-400 transition">routes</a>
+      <a href="#tips"    class="hover:text-green-400 transition">tips</a>
+    </div>
+    <span class="mono text-xs bg-green-400/10 border border-green-400/30 text-green-400 px-3 py-1 rounded-full">● Running on :80</span>
+  </nav>
+
+  <!-- ──────────── HERO ──────────── -->
+  <section class="max-w-5xl mx-auto px-6 pt-24 pb-16 text-center">
+    <div class="fade-up">
+      <span class="mono text-green-400 text-sm uppercase tracking-widest">Practice Environment</span>
+      <h1 class="text-6xl md:text-7xl font-extrabold mt-4 leading-tight">
+        Hello from <br/><span class="text-green-400 glow-text">Nginx</span> 🚀
+      </h1>
+      <p class="mt-6 text-white/50 text-lg max-w-xl mx-auto">
+        Your local Nginx server is live. Use this page to practice serving static files, reverse proxying, and custom configurations.
+      </p>
+    </div>
+
+    <!-- Terminal block -->
+    <div class="fade-up-2 mt-10 bg-black/60 border border-white/10 rounded-2xl p-6 text-left max-w-2xl mx-auto glow">
+      <div class="flex gap-2 mb-4">
+        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+        <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
+        <span class="w-3 h-3 rounded-full bg-green-400"></span>
+        <span class="mono text-white/30 text-xs ml-2">bash — nginx</span>
+      </div>
+      <p class="mono text-sm text-white/80 terminal-line">sudo systemctl start nginx</p>
+      <p class="mono text-sm text-green-400 ml-4 mt-1">✔ nginx.service started</p>
+      <p class="mono text-sm text-white/80 terminal-line mt-3">curl http://localhost</p>
+      <p class="mono text-sm text-green-400 ml-4 mt-1">200 OK — Served by Nginx<span class="cursor"></span></p>
+    </div>
+  </section>
+
+  <!-- ──────────── HERO IMAGE ──────────── -->
+  <section id="about" class="max-w-5xl mx-auto px-6 pb-16 fade-up-3">
+    <div class="rounded-3xl overflow-hidden border border-white/10 relative">
+      <img
+        src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&q=80"
+        alt="Server room"
+        class="w-full h-72 object-cover opacity-60"
+      />
+      <div class="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-black/60 to-transparent">
+        <div class="px-10">
+          <h2 class="text-4xl font-extrabold">What is Nginx?</h2>
+          <p class="mt-3 text-white/60 max-w-md">
+            A high-performance HTTP server, reverse proxy, and load balancer. Lightweight, fast, and production-ready.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── CONFIG CARDS ──────────── -->
+  <section id="config" class="max-w-5xl mx-auto px-6 pb-20">
+    <h2 class="text-3xl font-extrabold mb-2">Core Config <span class="text-green-400">Blocks</span></h2>
+    <p class="text-white/40 mono text-sm mb-8">/etc/nginx/nginx.conf</p>
+
+    <div class="grid md:grid-cols-3 gap-5">
+
+      <!-- Card 1 -->
+      <div class="card-hover bg-white/5 border border-white/10 rounded-2xl p-6">
+        <div class="text-3xl mb-3">🌐</div>
+        <h3 class="font-bold text-green-400 mb-2 mono text-sm">server { }</h3>
+        <p class="text-white/50 text-sm leading-relaxed">Defines a virtual host. Set your <code class="text-green-300 bg-white/10 px-1 rounded">listen</code>, <code class="text-green-300 bg-white/10 px-1 rounded">server_name</code>, and <code class="text-green-300 bg-white/10 px-1 rounded">root</code> inside this block.</p>
+        <div class="mt-4 bg-black/40 rounded-xl p-3 mono text-xs text-white/60">
+          server {<br/>
+          &nbsp; listen 80;<br/>
+          &nbsp; server_name localhost;<br/>
+          &nbsp; root /var/www/html;<br/>
+          }
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card-hover bg-white/5 border border-white/10 rounded-2xl p-6">
+        <div class="text-3xl mb-3">📍</div>
+        <h3 class="font-bold text-green-400 mb-2 mono text-sm">location { }</h3>
+        <p class="text-white/50 text-sm leading-relaxed">Match URL paths and define how Nginx responds — serve files, proxy, redirect, or return custom codes.</p>
+        <div class="mt-4 bg-black/40 rounded-xl p-3 mono text-xs text-white/60">
+          location / {<br/>
+          &nbsp; try_files $uri $uri/ =404;<br/>
+          }<br/>
+          location /api/ {<br/>
+          &nbsp; proxy_pass http://backend;<br/>
+          }
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card-hover bg-white/5 border border-white/10 rounded-2xl p-6">
+        <div class="text-3xl mb-3">🔁</div>
+        <h3 class="font-bold text-green-400 mb-2 mono text-sm">upstream { }</h3>
+        <p class="text-white/50 text-sm leading-relaxed">Define a group of backend servers for load balancing. Nginx distributes requests across them automatically.</p>
+        <div class="mt-4 bg-black/40 rounded-xl p-3 mono text-xs text-white/60">
+          upstream backend {<br/>
+          &nbsp; server 127.0.0.1:3000;<br/>
+          &nbsp; server 127.0.0.1:3001;<br/>
+          }
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ──────────── ROUTES TABLE ──────────── -->
+  <section id="routes" class="max-w-5xl mx-auto px-6 pb-20">
+    <h2 class="text-3xl font-extrabold mb-8">Practice <span class="text-green-400">Routes</span></h2>
+    <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-white/10 text-white/40 mono text-xs uppercase">
+          <tr>
+            <th class="px-6 py-4 text-left">Method</th>
+            <th class="px-6 py-4 text-left">Path</th>
+            <th class="px-6 py-4 text-left">Action</th>
+            <th class="px-6 py-4 text-left">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          <tr class="hover:bg-white/5 transition">
+            <td class="px-6 py-4"><span class="bg-blue-500/20 text-blue-300 mono text-xs px-2 py-1 rounded">GET</span></td>
+            <td class="px-6 py-4 mono text-white/70">/</td>
+            <td class="px-6 py-4 text-white/50">Serve index.html</td>
+            <td class="px-6 py-4"><span class="text-green-400">200 ✓</span></td>
+          </tr>
+          <tr class="hover:bg-white/5 transition">
+            <td class="px-6 py-4"><span class="bg-blue-500/20 text-blue-300 mono text-xs px-2 py-1 rounded">GET</span></td>
+            <td class="px-6 py-4 mono text-white/70">/images/</td>
+            <td class="px-6 py-4 text-white/50">Static image files</td>
+            <td class="px-6 py-4"><span class="text-green-400">200 ✓</span></td>
+          </tr>
+          <tr class="hover:bg-white/5 transition">
+            <td class="px-6 py-4"><span class="bg-yellow-500/20 text-yellow-300 mono text-xs px-2 py-1 rounded">GET</span></td>
+            <td class="px-6 py-4 mono text-white/70">/api/</td>
+            <td class="px-6 py-4 text-white/50">Reverse proxy to backend</td>
+            <td class="px-6 py-4"><span class="text-yellow-400">502 ⚠</span></td>
+          </tr>
+          <tr class="hover:bg-white/5 transition">
+            <td class="px-6 py-4"><span class="bg-blue-500/20 text-blue-300 mono text-xs px-2 py-1 rounded">GET</span></td>
+            <td class="px-6 py-4 mono text-white/70">/old-page</td>
+            <td class="px-6 py-4 text-white/50">301 Redirect → /new-page</td>
+            <td class="px-6 py-4"><span class="text-orange-400">301 ↪</span></td>
+          </tr>
+          <tr class="hover:bg-white/5 transition">
+            <td class="px-6 py-4"><span class="bg-blue-500/20 text-blue-300 mono text-xs px-2 py-1 rounded">GET</span></td>
+            <td class="px-6 py-4 mono text-white/70">/secret</td>
+            <td class="px-6 py-4 text-white/50">Basic auth required</td>
+            <td class="px-6 py-4"><span class="text-red-400">401 🔒</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ──────────── TIPS ──────────── -->
+  <section id="tips" class="max-w-5xl mx-auto px-6 pb-24">
+    <h2 class="text-3xl font-extrabold mb-8">Quick <span class="text-green-400">Tips</span></h2>
+    <div class="grid md:grid-cols-2 gap-5">
+
+      <div class="card-hover flex gap-4 bg-white/5 border border-white/10 rounded-2xl p-5">
+        <img src="https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=80&h=80&fit=crop" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" alt="config"/>
+        <div>
+          <h3 class="font-bold">Test Before Reload</h3>
+          <p class="text-white/50 text-sm mt-1 mono">sudo nginx -t</p>
+          <p class="text-white/40 text-xs mt-1">Always test your config before applying changes to avoid downtime.</p>
+        </div>
+      </div>
+
+      <div class="card-hover flex gap-4 bg-white/5 border border-white/10 rounded-2xl p-5">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=80&h=80&fit=crop" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" alt="logs"/>
+        <div>
+          <h3 class="font-bold">Watch Error Logs</h3>
+          <p class="text-white/50 text-sm mt-1 mono">tail -f /var/log/nginx/error.log</p>
+          <p class="text-white/40 text-xs mt-1">Real-time log tailing helps debug routing and proxy issues fast.</p>
+        </div>
+      </div>
+
+      <div class="card-hover flex gap-4 bg-white/5 border border-white/10 rounded-2xl p-5">
+        <img src="https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=80&h=80&fit=crop" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" alt="ssl"/>
+        <div>
+          <h3 class="font-bold">Add HTTPS with Certbot</h3>
+          <p class="text-white/50 text-sm mt-1 mono">certbot --nginx -d yourdomain.com</p>
+          <p class="text-white/40 text-xs mt-1">Free SSL certs from Let's Encrypt, auto-configured for Nginx.</p>
+        </div>
+      </div>
+
+      <div class="card-hover flex gap-4 bg-white/5 border border-white/10 rounded-2xl p-5">
+        <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=80&h=80&fit=crop" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" alt="reload"/>
+        <div>
+          <h3 class="font-bold">Graceful Reload</h3>
+          <p class="text-white/50 text-sm mt-1 mono">sudo nginx -s reload</p>
+          <p class="text-white/40 text-xs mt-1">Applies new config without dropping existing connections. Zero downtime.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ──────────── FOOTER ──────────── -->
+  <footer class="border-t border-white/10 py-8 text-center text-white/30 mono text-xs">
+    served by <span class="text-green-400">nginx/1.24</span> · practice environment · built with Tailwind CSS
+  </footer>
+
+</body>
+</html>
